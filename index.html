@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173b68">
+<title>Class 5 Social Studies Quiz</title>
+<style>
+:root{--navy:#173b68;--blue:#2463a6;--sky:#eaf3ff;--ink:#17263c;--muted:#61718a;--green:#16834a;--red:#c33b45;--gold:#ffca5c}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(135deg,#eaf3ff,#f8fbff 55%,#fff5df);color:var(--ink);min-height:100vh}
+header{background:var(--navy);color:white;padding:22px 16px;text-align:center}header h1{margin:0;font-size:clamp(22px,4vw,32px)}header p{margin:7px 0 0;color:#d8e8ff}
+main{max-width:850px;margin:26px auto;padding:0 14px 40px}.panel{background:white;border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 10px 35px #173b6818;border:1px solid #dce8f5}
+h2{margin-top:0;color:var(--navy)}.muted{color:var(--muted);line-height:1.6}.chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px}
+.chapter{border:2px solid #d9e6f5;border-radius:16px;padding:20px;text-align:left;background:#fff;cursor:pointer;transition:.15s;color:var(--ink)}.chapter:hover{border-color:var(--blue);transform:translateY(-2px);background:#f7fbff}.chapter strong{display:block;font-size:18px;color:var(--navy);margin-bottom:8px}.chapter span{color:var(--muted);font-size:14px}
+button{font:inherit}.primary,.secondary{border:0;border-radius:12px;padding:12px 18px;cursor:pointer;font-weight:700}.primary{background:var(--blue);color:white}.primary:hover{background:var(--navy)}.secondary{background:#eaf1fa;color:var(--navy)}.topline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.pill{background:var(--sky);color:var(--navy);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:700}
+.progress{height:9px;background:#e8eef6;border-radius:99px;overflow:hidden;margin:12px 0 24px}.bar{height:100%;width:0;background:linear-gradient(90deg,#2b75bf,#53b6a0);transition:width .2s}
+.question{font-size:clamp(19px,3vw,23px);font-weight:750;line-height:1.4;margin:14px 0 20px}.options{display:grid;gap:11px}.option{width:100%;text-align:left;padding:14px 16px;border:2px solid #dce6f1;background:white;border-radius:13px;cursor:pointer;color:var(--ink);font-size:16px}.option:hover:not(:disabled){border-color:var(--blue);background:#f5f9ff}.option:disabled{cursor:default}.option.correct{border-color:var(--green);background:#eaf8ef}.option.wrong{border-color:var(--red);background:#fff0f0}.feedback{margin-top:16px;padding:13px 15px;border-radius:12px;line-height:1.5;display:none}.feedback.show{display:block}.feedback.good{background:#eaf8ef;color:#12653a}.feedback.bad{background:#fff0f0;color:#9e2630}.actions{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}.hidden{display:none!important}.score{font-size:48px;font-weight:850;color:var(--navy);margin:8px 0}.review-item{padding:14px 0;border-bottom:1px solid #e7edf5}.review-item:last-child{border:0}.review-item strong{display:block;margin-bottom:7px}.right{color:var(--green);font-weight:700}.wrong-text{color:var(--red);font-weight:700}footer{text-align:center;color:var(--muted);font-size:13px;padding:8px 14px 24px}
+</style>
+</head>
+<body>
+<header><h1>📚 Class 5 Social Studies Quiz</h1><p>Learn, practise and test what you know!</p></header>
+<main>
+<section id="home" class="panel">
+<h2>Choose a chapter</h2>
+<p class="muted">Select a chapter to begin. Each quiz has 20 multiple-choice questions. Read each question carefully and choose one answer.</p>
+<div class="chapters">
+<button class="chapter" onclick="startQuiz('river')"><strong>🌊 Chapter 8: Journey of a River</strong><span>Rivers, their journey and importance</span></button>
+<button class="chapter" onclick="startQuiz('india')"><strong>🇮🇳 Chapter 9: India's Natural Treasures</strong><span>Mountains, plains, deserts, plateaus, coasts and islands</span></button>
+</div>
+</section>
+<section id="quiz" class="panel hidden">
+<div class="topline"><span id="chapterName" class="pill"></span><span id="counter" class="pill"></span></div>
+<div class="progress"><div id="bar" class="bar"></div></div>
+<div id="question" class="question"></div>
+<div id="options" class="options"></div>
+<div id="feedback" class="feedback" aria-live="polite"></div>
+<div class="actions"><button class="secondary" onclick="goHome()">Exit quiz</button><button id="next" class="primary" onclick="nextQuestion()" disabled>Next question →</button></div>
+</section>
+<section id="result" class="panel hidden">
+<h2>Quiz completed! 🎉</h2><p class="muted" id="resultChapter"></p><div class="score" id="score"></div><p id="message" class="muted"></p>
+<div class="actions"><button class="secondary" onclick="showReview()">Review answers</button><button class="primary" onclick="goHome()">Choose another chapter</button></div>
+<div id="review" class="hidden" style="margin-top:24px"><h2>Answer review</h2><div id="reviewList"></div></div>
+</section>
+</main>
+<footer>Class 5 • Social Studies • Keep learning!</footer>
+<script>
+const quizzes = {
+river: {
+name:"Chapter 8: Journey of a River",
+questions:[
+["Where does a river usually begin?",["At its source","At its mouth","In the sea","In a harbour"],0,"The source is the place where a river begins."],
+["What is the place where a river enters a sea, lake or ocean called?",["Bank","Mouth","Valley","Waterfall"],1,"The mouth is where a river flows into a larger water body."],
+["What is the small stream that joins a larger river called?",["Tributary","Delta","Island","Canal"],0,"A tributary is a smaller stream or river that joins a larger river."],
+["What is the land beside a river called?",["Desert","River bank","Mountain peak","Plateau"],1,"The sides of a river are called its banks."],
+["What is a waterfall?",["A river flowing underground","Water falling from a height","A dry river bed","A man-made lake"],1,"A waterfall forms where water drops from a steep height."],
+["What is a meander?",["A bend in a river","A mountain cave","A type of island","A dry well"],0,"A meander is a winding bend in a river."],
+["What may a river carry as it flows?",["Only fish","Soil and small rocks","Only leaves","Only salt"],1,"Flowing water can carry soil, sand and small rocks."],
+["What is a delta?",["A high mountain","A landform made by deposited river material near its mouth","A desert","A deep lake"],1,"A delta can form when a river deposits material near its mouth."],
+["Why are river plains often fertile?",["Rivers bring and deposit fine soil","They have no rain","They are covered with rocks","They are always cold"],0,"Fine soil deposited by rivers can help crops grow."],
+["Which activity depends on river water?",["Irrigation","Space travel","Mining the Moon","Flying an aeroplane"],0,"Farmers use river water to irrigate fields."],
+["Which of these is a responsible way to use rivers?",["Throw rubbish into them","Keep river water clean","Wash chemicals into them","Waste water"],1,"Keeping rivers clean protects people, plants and animals."],
+["What is irrigation?",["Supplying water to crops","Cutting down trees","Building a mountain","Catching clouds"],0,"Irrigation means supplying water to fields and crops."],
+["What can happen when a river overflows its banks?",["Flooding","Earthquake","Volcanic eruption","Drought everywhere"],0,"A river may cause a flood when it overflows its banks."],
+["Which natural process can wear away river banks?",["Erosion","Photosynthesis","Pollination","Condensation"],0,"Erosion is the wearing away of soil and rock by moving water."],
+["What is the main force that makes river water flow downhill?",["Gravity","Magnetism","Light","Sound"],0,"Gravity pulls water from higher land towards lower land."],
+["Which part of a river is generally closest to its source?",["Upper course","Lower course","Mouth","Delta"],0,"The upper course is near the river's source."],
+["Which part of a river is where it may spread out and deposit material?",["Lower course","Source only","Mountain peak","Waterfall top"],0,"In its lower course, a river often flows more slowly and deposits material."],
+["Why do many settlements develop near rivers?",["Water and fertile land are available","There is never any rain","Rivers stop all transport","There are no plants"],0,"Rivers provide water, support farming and can help transport."],
+["Which of these can pollute a river?",["Untreated waste","Clean rainwater","Native plants","Fresh air"],0,"Untreated waste can make river water unsafe."],
+["What should we do to protect rivers?",["Save water and prevent pollution","Dump plastic in them","Cut every tree nearby","Waste water"],0,"Saving water and stopping pollution help protect rivers."]
+]},
+india: {
+name:"Chapter 9: India's Natural Treasures",
+questions:[
+["Which mountain range lies in the north of India?",["Himalayas","Aravallis","Western Ghats","Nilgiris"],0,"The Himalayas are the great mountain range in northern India."],
+["Which animal is found in the Himalayan region?",["Snow leopard","Camel","Lion-tailed macaque","Dugong"],0,"The snow leopard lives in the high mountain regions."],
+["Which two major rivers are associated with the Himalayas?",["Ganga and Brahmaputra","Godavari and Krishna","Narmada and Tapi","Mahanadi and Kaveri"],0,"The Ganga and Brahmaputra are among the rivers fed by Himalayan waters."],
+["How many states are commonly called the Seven Sisters?",["Seven","Five","Eight","Ten"],0,"The Seven Sisters are seven states of Northeast India."],
+["Which state is famous for living root bridges?",["Meghalaya","Rajasthan","Punjab","Goa"],0,"Meghalaya is famous for living root bridges."],
+["What is Bhut Jolokia also known as?",["Ghost pepper","Black pepper","Sweet pepper","Bell pepper"],0,"Bhut Jolokia is also called the ghost pepper."],
+["The Hargila is which bird?",["Greater Adjutant Stork","Peacock","Sparrow","Flamingo"],0,"Hargila is the local name for the Greater Adjutant Stork."],
+["Which rivers flow through the Northern Plains?",["Ganga and Yamuna","Godavari and Krishna","Indus and Narmada only","Tapi and Kaveri"],0,"The Ganga and Yamuna are important rivers of the Northern Plains."],
+["Which forest is found in West Bengal?",["Sundarbans","Gir Forest","Jim Corbett","Silent Valley"],0,"The Sundarbans is a mangrove forest in West Bengal."],
+["What helps mangrove plants breathe in muddy soil?",["Roots that project above the ground","Very large flowers","Thick fruit skins","Long branches"],0,"Some mangroves have special roots that rise above the mud to take in air."],
+["Which famous animal lives in the Sundarbans?",["Royal Bengal tiger","Snow leopard","Yak","Red panda"],0,"The Sundarbans is well known for the Royal Bengal tiger."],
+["In which state is the Thar Desert mainly located?",["Rajasthan","Meghalaya","Kerala","Assam"],0,"The Thar Desert covers much of western Rajasthan."],
+["Why are camels called the ships of the desert?",["They help people travel across deserts","They live in oceans","They can fly","They build boats"],0,"Camels are well suited to travel across sandy desert areas."],
+["What is a baoli?",["A stepwell used to store water","A mountain pass","A type of camel","A coastal forest"],0,"Baolis are traditional stepwells that helped store rainwater."],
+["Which is India's largest plateau?",["Deccan Plateau","Tibetan Plateau","Chota Nagpur Plateau","Malwa Plateau"],0,"The Deccan Plateau is India's largest plateau."],
+["Which mountain range is older than the Himalayas?",["Western Ghats","Himalayas","Karakoram","Pir Panjal"],0,"The Western Ghats are older than the Himalayas."],
+["Which two rivers originate in the Western Ghats?",["Godavari and Krishna","Ganga and Yamuna","Brahmaputra and Sutlej","Indus and Jhelum"],0,"The Godavari and Krishna rivers originate in the Western Ghats."],
+["Which sea lies to the west of India?",["Arabian Sea","Bay of Bengal","Red Sea","Caspian Sea"],0,"The Arabian Sea lies to the west of India."],
+["Where is Kanyakumari located?",["Southern tip of mainland India","Northern tip of India","In the Thar Desert","In the Himalayas"],0,"Kanyakumari is at the southernmost tip of mainland India."],
+["Which island group lies in the Arabian Sea?",["Lakshadweep","Andaman and Nicobar","Madagascar","Mokulua"],0,"Lakshadweep lies in the Arabian Sea."]
+]}
+};
+let activeKey="",index=0,score=0,answers=[];
+function startQuiz(key){activeKey=key;index=0;score=0;answers=[];document.getElementById("home").classList.add("hidden");document.getElementById("result").classList.add("hidden");document.getElementById("quiz").classList.remove("hidden");document.getElementById("chapterName").textContent=quizzes[key].name;renderQuestion();}
+function renderQuestion(){const q=quizzes[activeKey].questions[index];document.getElementById("counter").textContent=`Question ${index+1} of ${quizzes[activeKey].questions.length}`;document.getElementById("bar").style.width=`${index/quizzes[activeKey].questions.length*100}%`;document.getElementById("question").textContent=q[0];const box=document.getElementById("options");box.innerHTML="";q[1].forEach((opt,i)=>{const b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+". "+opt;b.onclick=()=>choose(i);box.appendChild(b)});const f=document.getElementById("feedback");f.className="feedback";f.textContent="";document.getElementById("next").disabled=true;document.getElementById("next").textContent=index===quizzes[activeKey].questions.length-1?"See my result":"Next question →";}
+function choose(choice){const q=quizzes[activeKey].questions[index];const buttons=[...document.querySelectorAll(".option")];buttons.forEach((b,i)=>{b.disabled=true;if(i===q[2])b.classList.add("correct");if(i===choice&&choice!==q[2])b.classList.add("wrong")});const correct=choice===q[2];if(correct)score++;answers.push({choice,correct});const f=document.getElementById("feedback");f.className="feedback show "+(correct?"good":"bad");f.textContent=(correct?"Correct! ":"Not quite. ")+q[3]+" Correct answer: "+q[1][q[2]]+".";document.getElementById("next").disabled=false;}
+function nextQuestion(){if(index<quizzes[activeKey].questions.length-1){index++;renderQuestion()}else showResult();}
+function showResult(){document.getElementById("quiz").classList.add("hidden");document.getElementById("result").classList.remove("hidden");const total=quizzes[activeKey].questions.length;document.getElementById("resultChapter").textContent=quizzes[activeKey].name;document.getElementById("score").textContent=`${score} / ${total}`;document.getElementById("message").textContent=score>=17?"Excellent work! You know this chapter very well.":score>=12?"Good effort! Review the answers and try again.":"Keep practising! Read the chapter and take the quiz again.";document.getElementById("review").classList.add("hidden");}
+function showReview(){const list=document.getElementById("reviewList");list.innerHTML="";quizzes[activeKey].questions.forEach((q,i)=>{const d=document.createElement("div");d.className="review-item";const chosen=answers[i]?.choice;d.innerHTML=`<strong>${i+1}. ${q[0]}</strong><div class="${chosen===q[2]?"right":"wrong-text"}">Your answer: ${chosen===undefined?"Not answered":q[1][chosen]}</div><div class="right">Correct answer: ${q[1][q[2]]}</div>`;list.appendChild(d)});document.getElementById("review").classList.remove("hidden");}
+function goHome(){document.getElementById("quiz").classList.add("hidden");document.getElementById("result").classList.add("hidden");document.getElementById("home").classList.remove("hidden");}
+</script>
+</body>
+</html>
