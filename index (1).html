@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<title>Class 5 Quiz</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d32;--panel2:#202b45;--text:#f5f7ff;--muted:#aab5cc;--accent:#7c9cff;--good:#36c98f;--bad:#ff7272}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#0b1020,#182744);font-family:Arial,sans-serif;color:var(--text);min-height:100vh;padding:22px}
+.wrap{max-width:850px;margin:auto}.top{text-align:center;margin:12px 0 24px}.top h1{font-size:clamp(28px,6vw,42px);margin:8px}.top p{color:var(--muted)}
+.panel{background:var(--panel);border:1px solid #2b3856;border-radius:20px;padding:22px;box-shadow:0 15px 40px #0004}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.chapter{background:var(--panel2);border:1px solid #354563;color:var(--text);padding:16px;border-radius:13px;text-align:left;font-size:16px;cursor:pointer}
+.chapter:hover{border-color:var(--accent);transform:translateY(-1px)}
+button{font-weight:700}.primary,.secondary{border:0;border-radius:12px;padding:13px 18px;cursor:pointer;font-size:15px}
+.primary{background:var(--accent);color:#10182b}.secondary{background:#34415e;color:white}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.progress{height:9px;background:#34415e;border-radius:20px;overflow:hidden;margin:18px 0}.bar{height:100%;background:var(--good);width:0;transition:width .2s}
+.q{font-size:21px;line-height:1.4;margin:24px 0 18px}.answers{display:grid;gap:10px}
+.answer{padding:14px;border:1px solid #405071;border-radius:12px;background:#202b45;color:white;text-align:left;font-size:16px;cursor:pointer}
+.answer:disabled{cursor:default;opacity:1}.answer.correct{border-color:var(--good);background:#123e36}.answer.wrong{border-color:var(--bad);background:#48252e}
+.feedback{min-height:26px;margin:14px 0;color:var(--muted)}.hidden{display:none!important}
+.score{font-size:38px;font-weight:800;color:var(--good);margin:12px 0}
+.small{font-size:13px;color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+@media(max-width:520px){body{padding:12px}.panel{padding:17px}.q{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div>📚 CLASS 5 • CBSE</div><h1>Learning Quiz</h1><p>Choose a chapter, answer the questions and check your score.</p></header>
+<section id="home" class="panel"><div class="row"><h2>Social Studies</h2><span class="small">15 Chapters</span></div><div id="chapters" class="grid"></div><p class="small" style="margin-top:18px">Practice questions for learning and revision.</p></section>
+<section id="quiz" class="panel hidden">
+<div class="row"><button class="secondary" id="back">← Chapters</button><span id="chapterName" class="small"></span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="row"><span id="counter" class="small"></span><span id="points" class="small"></span></div>
+<div id="question" class="q"></div><div id="answers" class="answers"></div><div id="feedback" class="feedback" aria-live="polite"></div>
+<div class="row"><span></span><button id="next" class="primary hidden">Next Question →</button></div>
+</section>
+<section id="result" class="panel hidden"><h2>Quiz Completed!</h2><div id="score" class="score"></div><p id="message"></p><p id="detail" class="small"></p><div class="actions"><button class="secondary" id="resultHome">Back to Chapters</button></div></section>
+</div>
+<script>
+const chapters=[
+"Latitude and Longitudes","The Heat Zones","The Equatorial Rainforests","The Temperate Grasslands","The Hot Deserts","The Frigid Zones","Our Shared Home","Journey of a River","India's Natural Treasures","The Rich Heritage and Diversity of India","Aryans to Mughals","Arrival of the British","Gandhi Ji and the Freedom Movements","The Constitution of India","The United Nations"
+];
+const bank={
+"Latitude and Longitudes":[
+["What is the Equator?","An imaginary line around the middle of Earth","A mountain range","A river","A continent",0],
+["Which direction do lines of longitude run?","North to south","East to west","Only west","In circles around the poles",0],
+["What do latitudes help us locate?","North or south of the Equator","Depth of oceans","Height of mountains","Age of rocks",0],
+["Which is the 0° longitude?","Prime Meridian","Equator","Tropic of Cancer","Arctic Circle",0],
+["What is a globe?","A model of Earth","A type of map symbol","A compass","A time zone",0]],
+"The Heat Zones":[
+["Which zone lies around the Equator?","Torrid Zone","Frigid Zone","North Temperate Zone","South Frigid Zone",0],
+["Which zones receive slanting rays of the Sun?","Temperate Zones","Torrid Zone only","Equator only","Polar regions only",0],
+["Where are the Frigid Zones found?","Near the poles","Near the Equator","At the Tropics","At the Prime Meridian",0],
+["Which imaginary line marks the northern limit of the Torrid Zone?","Tropic of Cancer","Arctic Circle","Equator","Prime Meridian",0],
+["Why are polar regions very cold?","They receive slanting sunlight","They are near the Equator","They have no land","They receive direct rays all year",0]],
+"The Equatorial Rainforests":[
+["What is the climate near the Equator generally like?","Hot and wet","Cold and dry","Cool and snowy","Dry all year",0],
+["What are rainforests known for?","Many kinds of plants and animals","Very few trees","No rainfall","Only grass",0],
+["Which layer receives most sunlight in a rainforest?","Canopy","Forest floor","Roots","Underground layer",0],
+["Why are rainforest trees often tall?","They grow towards sunlight","They avoid rain","They grow under snow","They need desert soil",0],
+["Which action helps protect rainforests?","Planting trees and preventing deforestation","Cutting all trees","Burning forests","Polluting rivers",0]],
+"The Temperate Grasslands":[
+["What is the main vegetation of grasslands?","Grasses","Tall dense rainforest trees","Cacti only","Moss only",0],
+["What are the North American temperate grasslands called?","Prairies","Velds","Pampas","Steppes",0],
+["What are the South American grasslands called?","Pampas","Prairies","Velds","Tundra",0],
+["Why is grassland soil often fertile?","Decaying grass adds nutrients","It has no plants","It is always frozen","It contains only sand",0],
+["Which activity is common in temperate grasslands?","Wheat farming and cattle rearing","Deep-sea fishing only","Tea plantations only","Reindeer herding only",0]],
+"The Hot Deserts":[
+["Which is the world's largest hot desert?","Sahara","Gobi","Thar","Kalahari",0],
+["Which animal is well adapted to desert life?","Camel","Polar bear","Penguin","Yak",0],
+["What is an oasis?","A fertile place where water is found in a desert","A sandstorm","A high mountain","A frozen lake",0],
+["Why do many desert plants have spines?","To reduce water loss and protect themselves","To catch snow","To make the soil salty","To attract large animals",0],
+["What is a sand dune?","A hill of sand formed by wind","A deep river","A rocky glacier","A forest valley",0]],
+"The Frigid Zones":[
+["Where are the frigid zones located?","Around the North and South Poles","Around the Equator","Near the Tropics","In the middle latitudes",0],
+["What is the treeless, cold region called?","Tundra","Savanna","Prairie","Pampas",0],
+["Which animal is found in the Arctic?","Polar bear","Camel","Lion","Kangaroo",0],
+["What is a glacier?","A large, slowly moving mass of ice","A hot desert","A grassland","A tropical forest",0],
+["Why do few plants grow in the tundra?","The climate is extremely cold and the growing season is short","There is too much heat","There is no soil anywhere","It rains every day",0]],
+"Our Shared Home":[
+["What is the Earth often called?","Our shared home","The Red Planet","The Evening Star","The Sun",0],
+["Which gas do plants take in during photosynthesis?","Carbon dioxide","Oxygen only","Nitrogen only","Hydrogen",0],
+["What does biodiversity mean?","Variety of living things","Only different rocks","Only weather changes","Different time zones",0],
+["Which is a renewable source of energy?","Solar energy","Coal","Petrol","Natural gas",0],
+["What is one way to reduce waste?","Reuse and recycle materials","Throw everything away","Use more plastic","Burn rubbish outdoors",0]],
+"Journey of a River":[
+["Where does a river usually begin?","At its source","At its mouth","In the ocean","In a delta only",0],
+["What is the mouth of a river?","The place where it enters a larger water body","The place where it begins","A waterfall","A mountain peak",0],
+["What is a tributary?","A smaller river that joins a larger river","A river's source","A type of lake","A sea wave",0],
+["What is a delta?","Land formed by deposited sediments near a river mouth","A deep ocean trench","A mountain glacier","A desert dune",0],
+["How do rivers help people?","They provide water and support farming","They create sunlight","They stop all rainfall","They make deserts colder",0]],
+"India's Natural Treasures":[
+["Which mountain range lies in the north of India?","The Himalayas","The Aravallis only","The Western Ghats","The Vindhyas",0],
+["Which forest is famous for mangroves in West Bengal?","Sundarbans","Gir Forest","Kaziranga","Jim Corbett",0],
+["Which desert is found in Rajasthan?","Thar Desert","Sahara Desert","Gobi Desert","Kalahari Desert",0],
+["Which island group lies in the Arabian Sea?","Lakshadweep","Andaman and Nicobar","Maldives","Sri Lanka",0],
+["What is a plateau?","A raised area of land with a fairly flat top","A deep valley","A low sandy beach","A narrow river",0]],
+"The Rich Heritage and Diversity of India":[
+["What does heritage include?","Traditions, monuments and customs passed down","Only modern buildings","Only machines","Only sports",0],
+["Which festival is known as the festival of lights?","Diwali","Holi","Baisakhi","Onam",0],
+["What is a monument?","A structure built to remember a person or event","A type of crop","A musical instrument","A river",0],
+["India is known for having","Many languages and cultures","Only one food","One climate everywhere","No regional traditions",0],
+["Why should historical monuments be protected?","They preserve our history and culture","They are all new","They have no value","They stop education",0]],
+"Aryans to Mughals":[
+["Which ancient text is associated with early Vedic traditions?","The Vedas","The Constitution","The United Nations Charter","The Arthashastra only",0],
+["Who founded the Mughal Empire in India?","Babur","Akbar","Shah Jahan","Aurangzeb",0],
+["Which Mughal ruler is remembered for many administrative reforms?","Akbar","Humayun","Bahadur Shah Zafar","Babur",0],
+["Which language was widely used in Mughal court records?","Persian","Latin","French","Chinese",0],
+["Who built the Taj Mahal?","Shah Jahan","Akbar","Babur","Sher Shah Suri",0]],
+"Arrival of the British":[
+["Which trading company came to India from England?","East India Company","United Nations","Red Cross","South Sea Company",0],
+["Why did the British first come to India?","For trade","To build the United Nations","To discover the North Pole","To start the Olympics",0],
+["What was the Battle of Plassey fought in?","1757","1857","1947","1600",0],
+["Who was a major Indian leader in the Revolt of 1857?","Rani Lakshmibai","Sarojini Naidu","Mother Teresa","Kalpana Chawla",0],
+["When did India become independent?","1947","1857","1905","1950",0]],
+"Gandhi Ji and the Freedom Movements":[
+["What was Mahatma Gandhi's principle of non-violence called?","Ahimsa","Swaraj only","Dandi","Purna",0],
+["Which movement began in 1942?","Quit India Movement","Non-Cooperation Movement","Civil Disobedience Movement","Swadeshi Movement",0],
+["What did Gandhi lead to protest the salt tax?","Dandi March","Bardoli Satyagraha","Champaran movement","Khilafat movement",0],
+["What does 'Swaraj' mean?","Self-rule","Foreign rule","War","Tax",0],
+["Which idea encouraged people to use goods made in India?","Swadeshi","Empire","Colonialism","Apartheid",0]],
+"The Constitution of India":[
+["When did the Constitution of India come into effect?","26 January 1950","15 August 1947","2 October 1869","26 November 1949",0],
+["Who is known as the Chairman of the Drafting Committee?","Dr B. R. Ambedkar","Mahatma Gandhi","Jawaharlal Nehru","Sardar Patel",0],
+["What is the Constitution?","The supreme set of rules for governing a country","A list of rivers","A storybook","A map",0],
+["Which document begins with 'We, the People of India'?","The Preamble","The National Anthem","A school timetable","The national flag",0],
+["Which is a Fundamental Right?","Right to Equality","Right to break laws","Right to harm others","Right to ignore duties",0]],
+"The United Nations":[
+["When was the United Nations founded?","1945","1914","1950","1965",0],
+["What is a main aim of the United Nations?","Promote peace and cooperation","Control every country's schools","Replace all governments","Organise only sports",0],
+["Where is the UN headquarters?","New York City","London","New Delhi","Tokyo",0],
+["What does UNICEF mainly work to support?","Children","Air travel","Space missions","Banking",0],
+["What is the UN Security Council concerned with?","International peace and security","World sporting events","Weather forecasts","School examinations",0]]
+};
+const home=document.getElementById('home'),quiz=document.getElementById('quiz'),result=document.getElementById('result');
+const chaptersBox=document.getElementById('chapters');
+chapters.forEach((name,i)=>{const b=document.createElement('button');b.className='chapter';b.textContent=(i+1)+'. '+name;b.onclick=()=>start(name);chaptersBox.appendChild(b)});
+let current=[],index=0,correct=0,locked=false,currentTitle='';
+function show(section){[home,quiz,result].forEach(x=>x.classList.add('hidden'));section.classList.remove('hidden')}
+function start(name){currentTitle=name;current=bank[name]||[];index=0;correct=0;document.getElementById('chapterName').textContent=name;show(quiz);render()}
+function render(){locked=false;const q=current[index];document.getElementById('counter').textContent=`Question ${index+1} of ${current.length}`;document.getElementById('points').textContent=`Correct: ${correct}`;document.getElementById('bar').style.width=(index/current.length*100)+'%';document.getElementById('question').textContent=q[0];const box=document.getElementById('answers');box.innerHTML='';document.getElementById('feedback').textContent='';document.getElementById('next').classList.add('hidden');q.slice(1,5).forEach((a,i)=>{const b=document.createElement('button');b.className='answer';b.textContent=String.fromCharCode(65+i)+'. '+a;b.onclick=()=>choose(i,b);box.appendChild(b)})}
+function choose(choice,button){if(locked)return;locked=true;const q=current[index],buttons=[...document.querySelectorAll('.answer')];buttons.forEach((b,i)=>{b.disabled=true;if(i===q[5])b.classList.add('correct')});if(choice===q[5]){correct++;document.getElementById('feedback').textContent='Correct! Well done.'}else{button.classList.add('wrong');document.getElementById('feedback').textContent='Not quite. The correct answer is '+q[q[5]+1]+'.'}document.getElementById('points').textContent=`Correct: ${correct}`;const next=document.getElementById('next');next.textContent=index===current.length-1?'See Results':'Next Question →';next.classList.remove('hidden')}
+document.getElementById('next').onclick=()=>{if(index<current.length-1){index++;render()}else finish()};
+function finish(){show(result);const pct=Math.round(correct/current.length*100);document.getElementById('score').textContent=`${correct} / ${current.length} (${pct}%)`;document.getElementById('message').textContent=pct>=80?'Excellent work!':pct>=50?'Good effort! Keep practising.':'Keep learning and practising!';document.getElementById('detail').textContent=`You completed ${currentTitle}. Your score is saved on this screen until you return to the chapters.`}
+function chaptersHome(){show(home)}
+document.getElementById('back').onclick=chaptersHome;document.getElementById('resultHome').onclick=chaptersHome;
+</script>
+</body>
+</html>
